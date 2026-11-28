@@ -1,0 +1,254 @@
+[
+ {
+  "name": "dread",
+  "video": "ScreenRecording_10-19-2026 20-39-04_1.mp4",
+  "touch_log": "touch_20261019_203946.jsonl",
+  "taps": 1093,
+  "offset_ms": -56502.0,
+  "coarse_offset_ms": -56775.4,
+  "coarse_error_ms": 273.4,
+  "scan_z": 55.2,
+  "scan_second_z": 15.1,
+  "response_found": 0.89,
+  "anchor_at_final_ms": 0.05,
+  "anchor_ci95_ms": [
+   -0.04,
+   0.11
+  ],
+  "bootstrap_failed_share": 0.0,
+  "halves_diff_ms": 0.16,
+  "groups": [
+   {
+    "mean_ms": -4.02,
+    "share_within_2.5ms": 0.65,
+    "sd_ms": 0.67,
+    "taps": 488
+   },
+   {
+    "mean_ms": 4.12,
+    "share_within_2.5ms": 0.7,
+    "sd_ms": 0.82,
+    "taps": 485
+   }
+  ],
+  "phase_ms": 4.54,
+  "phase_concentration": 0.87,
+  "phase_drift_ms": 0.22
+ },
+ {
+  "name": "hyzy",
+  "video": "HYZY0348.MP4",
+  "touch_log": "touch_20261019_215155.jsonl",
+  "taps": 1083,
+  "offset_ms": -36494.2,
+  "coarse_offset_ms": -37020.3,
+  "coarse_error_ms": 526.2,
+  "scan_z": 49.9,
+  "scan_second_z": 5.7,
+  "response_found": 0.76,
+  "anchor_at_final_ms": -0.0,
+  "anchor_ci95_ms": [
+   -0.09,
+   0.08
+  ],
+  "bootstrap_failed_share": 0.0,
+  "halves_diff_ms": 0.13,
+  "groups": [
+   {
+    "mean_ms": -4.19,
+    "share_within_2.5ms": 0.54,
+    "sd_ms": 0.74,
+    "taps": 412
+   },
+   {
+    "mean_ms": 4.18,
+    "share_within_2.5ms": 0.54,
+    "sd_ms": 0.67,
+    "taps": 412
+   }
+  ],
+  "phase_ms": 4.36,
+  "phase_concentration": 0.86,
+  "phase_drift_ms": 0.1
+ },
+ {
+  "name": "osnw",
+  "video": "OSNW7312.MP4",
+  "touch_log": "touch_20261019_215521.jsonl",
+  "taps": 1172,
+  "offset_ms": -13668.3,
+  "coarse_offset_ms": -14253.8,
+  "coarse_error_ms": 585.5,
+  "scan_z": 51.7,
+  "scan_second_z": 4.6,
+  "response_found": 0.83,
+  "anchor_at_final_ms": -0.03,
+  "anchor_ci95_ms": [
+   -0.11,
+   0.05
+  ],
+  "bootstrap_failed_share": 0.0,
+  "halves_diff_ms": 0.35,
+  "groups": [
+   {
+    "mean_ms": -4.11,
+    "share_within_2.5ms": 0.41,
+    "sd_ms": 0.79,
+    "taps": 500
+   },
+   {
+    "mean_ms": 4.05,
+    "share_within_2.5ms": 0.53,
+    "sd_ms": 0.64,
+    "taps": 472
+   }
+  ],
+  "phase_ms": 4.47,
+  "phase_concentration": 0.86,
+  "phase_drift_ms": 0.21
+ },
+ {
+  "name": "hxss",
+  "video": "HXSS5905.MP4",
+  "touch_log": "touch_20261019_220025.jsonl",
+  "taps": 1060,
+  "offset_ms": -13134.7,
+  "coarse_offset_ms": -13618.7,
+  "coarse_error_ms": 484.0,
+  "scan_z": 55.0,
+  "scan_second_z": 17.0,
+  "response_found": 0.9,
+  "anchor_at_final_ms": -0.04,
+  "anchor_ci95_ms": [
+   -0.1,
+   0.07
+  ],
+  "bootstrap_failed_share": 0.0,
+  "halves_diff_ms": 0.24,
+  "groups": [
+   {
+    "mean_ms": -4.14,
+    "share_within_2.5ms": 0.7,
+    "sd_ms": 0.73,
+    "taps": 502
+   },
+   {
+    "mean_ms": 4.06,
+    "share_within_2.5ms": 0.71,
+    "sd_ms": 0.61,
+    "taps": 449
+   }
+  ],
+  "phase_ms": 4.32,
+  "phase_concentration": 0.86,
+  "phase_drift_ms": 0.31
+ },
+ {
+  "name": "deinos",
+  "video": "DEINOS.MP4",
+  "touch_log": "touch_20261019_220358_DEINOS PHAINEIN(INS.jsonl",
+  "taps": 1249,
+  "offset_ms": -12376.9,
+  "coarse_offset_ms": -12624.6,
+  "coarse_error_ms": 247.7,
+  "scan_z": 44.2,
+  "scan_second_z": 4.4,
+  "response_found": 0.75,
+  "anchor_at_final_ms": -0.02,
+  "anchor_ci95_ms": [
+   -0.15,
+   0.08
+  ],
+  "bootstrap_failed_share": 0.0,
+  "halves_diff_ms": 0.17,
+  "groups": [
+   {
+    "mean_ms": -4.13,
+    "share_within_2.5ms": 0.41,
+    "sd_ms": 0.79,
+    "taps": 478
+   },
+   {
+    "mean_ms": 4.1,
+    "share_within_2.5ms": 0.44,
+    "sd_ms": 0.7,
+    "taps": 459
+   }
+  ],
+  "phase_ms": 4.33,
+  "phase_concentration": 0.86,
+  "phase_drift_ms": 0.06
+ },
+ {
+  "name": "telepa",
+  "video": "テレパシ.MP4",
+  "touch_log": "touch_20261020_205537_テレパシ.jsonl",
+  "taps": 946,
+  "offset_ms": -9336.1,
+  "coarse_offset_ms": -9391.9,
+  "coarse_error_ms": 55.8,
+  "scan_z": 55.1,
+  "scan_second_z": 17.4,
+  "response_found": 0.94,
+  "anchor_at_final_ms": -0.0,
+  "anchor_ci95_ms": [
+   -0.08,
+   0.06
+  ],
+  "bootstrap_failed_share": 0.0,
+  "halves_diff_ms": 0.04,
+  "groups": [
+   {
+    "mean_ms": -4.14,
+    "share_within_2.5ms": 0.74,
+    "sd_ms": 0.59,
+    "taps": 450
+   },
+   {
+    "mean_ms": 4.14,
+    "share_within_2.5ms": 0.68,
+    "sd_ms": 0.69,
+    "taps": 441
+   }
+  ],
+  "phase_ms": 4.37,
+  "phase_concentration": 0.88,
+  "phase_drift_ms": 0.12
+ },
+ {
+  "name": "vulcan",
+  "video": "Vulcanus.MP4",
+  "touch_log": "touch_20261020_212411_vulcanus.jsonl",
+  "taps": 918,
+  "offset_ms": -1120.8,
+  "coarse_offset_ms": -1134.9,
+  "coarse_error_ms": 14.1,
+  "scan_z": 52.6,
+  "scan_second_z": 16.6,
+  "response_found": 0.91,
+  "anchor_at_final_ms": -0.02,
+  "anchor_ci95_ms": [
+   -0.09,
+   0.05
+  ],
+  "bootstrap_failed_share": 0.0,
+  "halves_diff_ms": 0.07,
+  "groups": [
+   {
+    "mean_ms": -4.13,
+    "share_within_2.5ms": 0.75,
+    "sd_ms": 0.66,
+    "taps": 423
+   },
+   {
+    "mean_ms": 4.08,
+    "share_within_2.5ms": 0.73,
+    "sd_ms": 0.64,
+    "taps": 410
+   }
+  ],
+  "phase_ms": 4.28,
+  "phase_concentration": 0.86,
+  "phase_drift_ms": 0.2
+ }
+]

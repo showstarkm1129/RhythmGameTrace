@@ -113,6 +113,7 @@ ArcaeaCodexHandoff/
   viewer/
     arcaea_touch_video_sync.html  <- 主アプリ・タッチ埋め込み済み単一HTML
     start_viewer.bat              <- Windows起動用
+    start_viewer.command          <- Mac起動用（Finderでダブルクリック。実行権限つき）
     launch_viewer.py              <- localhost サーバー（既定127.0.0.1:8765）+ USB記録API
     touch_oslog.py                <- 記録用ワーカー（iPad側で絞り込んだ oslog）
     ai_bridge.py                  <- AIサポートの接続（Claude Code / Codex CLI・Anthropic API・OpenAI互換API）
@@ -126,7 +127,9 @@ ArcaeaCodexHandoff/
     analyze_touches.py            <- 実ログの統計解析（既定 data/touch_compact.jsonl、引数で別ファイル）
     build_touch_replay.py         <- JSONL -> data/ のCSV・統計図 + build/ の単体再生HTML
     build_video_sync.py           <- JSONL + テンプレート -> viewer/ の動画比較HTML一式 + build/ のZIP
-  build/                          <- 生成物（単体再生HTML・ZIP。git管理外）
+  research/
+    sync_response/                <- 動画とタッチ記録の時間合わせの検証（README・プログラム・結果）
+  build/                          <- 生成物（単体再生HTML・ZIP・research の動画キャッシュ。git管理外）
   data/
     captures/                     <- ビューアから記録したJSONL（git管理外）
     touch_compact.jsonl           <- 実プレイの一次ログ。最重要。
@@ -209,6 +212,10 @@ py source\build_touch_replay.py data\other_play.jsonl --prefix other --title "�
 - 複数の Digitizer トークンが混ざったJSONLでは1つのトークンだけを使う（Python・ビューアとも）。`behavior: foreground` の付いたトークンを優先し、その中で最も多いもの。付いたものが無ければ最も多いもの。JSONとして読めない行は数えて読み飛ばす。
 - 動画ファイル（`*.mp4` 等）と `build/` は `.gitignore` 対象。
 
+### 時間合わせの検証（2026-11-28）
+
+`research/sync_response/` に、動画とタッチ記録を手を使わずに結びつける方法の検証がある。叩いた位置で画面が変わることだけを使い（ゲームの情報は使わない）、Arcaea の7組すべてで、録画の時刻から自動で合わせられた。推定のぶれは ±0.1ms、プレーをまたいだ差は 0.3ms 程度。ビューアにはまだ組み込んでいない。詳細・信頼度・再現手順はそこの README。
+
 ## 6. 既知の課題・未検証事項（優先順位はCodexとユーザーで決める）
 
 1. **座標の空間校正**: object-fit の黒帯を除く自動合わせと、倍率/ずれの手動校正（可視化・自動保存あり）は実装済み。動画内のUIや画角の違いによる回転/射影のずれ、多点校正は未対応。
@@ -221,7 +228,7 @@ py source\build_touch_replay.py data\other_play.jsonl --prefix other --title "�
 
 ## 7. Codexが最初に確認すべき点
 
-- `viewer/start_viewer.bat` で起動することと、Windowsのブラウザでローカル動画が再生できること。
+- `viewer/start_viewer.bat`（Windows）または `viewer/start_viewer.command`（Mac、`python3 launch_viewer.py` でも可）で起動することと、そのOSのブラウザでローカル動画が再生できること。WindowsとMacの両対応が方針。Macでの実機（iPad）記録は未検証（2026-11-28時点でサーバー起動までは確認）。
 - `data/touch_compact.jsonl` には15,758レコード、連続した接触IDが1,143件あること。Pythonの解析スクリプトは絶対パスを直して使用すること。
 - **時刻・座標の定義と符号**: `touchTime=videoTime+offset`、canvas座標1194×834、`STROKES`のXYは×2格納。ここを把握してから補正コードを変更する。
 - 既存の単一HTMLを**再構築可能なソース**に分離するなら、生成ビルドスクリプトも引き継いで差分を管理すること。

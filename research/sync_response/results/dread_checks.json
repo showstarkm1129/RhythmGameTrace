@@ -1,0 +1,53 @@
+{
+ "offset_ms": -56502.0,
+ "taps": 1093,
+ "scan": {
+  "best_ms": 4.0,
+  "z": 54.9,
+  "second_z": 15.0
+ },
+ "anchor_ms": 0.03,
+ "per_tap_sd_ms": [
+  0.67,
+  0.82
+ ],
+ "early_late": {
+  "early": {
+   "taps": 127,
+   "dev_vs_median_ms": -26.3,
+   "anchor_ms": 0.26
+  },
+  "late": {
+   "taps": 151,
+   "dev_vs_median_ms": 32.0,
+   "anchor_ms": 0.12
+  }
+ },
+ "shifts": [
+  {
+   "shift_ms": -5.0,
+   "anchor_moved_ms": 5.13,
+   "expected_ms": 5.0
+  },
+  {
+   "shift_ms": -2.1,
+   "anchor_moved_ms": 2.1,
+   "expected_ms": 2.1
+  },
+  {
+   "shift_ms": 3.7,
+   "anchor_moved_ms": -3.32,
+   "expected_ms": -3.7
+  },
+  {
+   "shift_ms": 6.0,
+   "anchor_moved_ms": -5.99,
+   "expected_ms": -6.0
+  },
+  {
+   "shift_ms": 10.0,
+   "anchor_moved_ms": -9.98,
+   "expected_ms": -10.0
+  }
+ ]
+}
