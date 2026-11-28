@@ -29,15 +29,35 @@ if errorlevel 1 (
 if errorlevel 1 pause
 '''
 (VIEWER/'start_viewer.bat').write_text(launcher,encoding='ascii',newline='\n')
+# macOS: double-clickable in Finder (needs the executable bit, set below and in the zip)
+mac_launcher='''#!/bin/bash
+cd "$(dirname "$0")"
+if command -v python3 >/dev/null 2>&1; then PY=python3; else PY=python; fi
+"$PY" launch_viewer.py
+status=$?
+if [ $status -ne 0 ]; then
+  echo
+  echo "launch_viewer.py failed (exit $status). Press Return to close."
+  read -r
+fi
+'''
+(VIEWER/'start_viewer.command').write_text(mac_launcher,encoding='ascii',newline='\n')
+(VIEWER/'start_viewer.command').chmod(0o755)
 readme='''Arcaea Touch Studio — 使い方
 
-1. start_viewer.bat をダブルクリック（黒い画面は閉じずに置いておく）。
+0. 初回だけ: Python 3 と pymobiledevice3 を入れる。
+   Windows: py -m pip install pymobiledevice3
+   Mac:     python3 -m pip install pymobiledevice3   （Python は python.org か Homebrew で入れる）
+1. Windows は start_viewer.bat、Mac は start_viewer.command をダブルクリック（黒い画面は閉じずに置いておく）。
+   Mac で初めて開くとき「開発元を確認できません」と出たら、右クリック→「開く」。実行権限が無いと言われたら
+   ターミナルで chmod +x start_viewer.command。ターミナルから python3 launch_viewer.py でも同じ。
    画面は左が映像、右が作業ごとのタブ（📥準備 / ⏱同期 / 🖐表示 / 🎵曲 / 🎯判定 / 🤖AI / ⬇書き出し / ？使い方）。
    タブはキー 1〜8 でも切り替えられる。タブの上の「次は: …」を押すと、次にやることのタブが開く。
    ウィンドウが狭いとタブは画面の下に出る。開いているタブをもう一度押すと畳んで映像を大きくできる。
 
 ■ iPadのタッチを記録する（USB接続・デベロッパモード有効のiPad）
   a. 右上の「タッチを記録（iPad・USB）」で接続中のiPadが表示されているか確認。
+     iPadのロックを解除し、初めてなら「このコンピュータを信頼」を許可する（Macも同じ。iTunes等の追加ソフトは不要）。
   b. 「● 記録開始」を押し、表示が「■ 記録終了」（記録中）に変わるまで待つ（10〜15秒ほど）。
   c. プレイする。終わったら指を離して「■ 記録終了」。数秒後に保存され、自動でビューアに読み込まれる。
   保存先: data/captures/（単体フォルダで使う場合は captures/）。過去の記録はパネルの一覧から開ける。
@@ -105,6 +125,10 @@ YouTube APIの制約で、APIキーなしの検索結果をアプリ内に直接
 BUILD.mkdir(exist_ok=True)
 zipout=BUILD/'arcaea_touch_video_sync.zip'
 with zipfile.ZipFile(zipout,'w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:
- for name in ['arcaea_touch_video_sync.html','start_viewer.bat','launch_viewer.py','touch_oslog.py','ai_bridge.py','使い方.txt']:
-  z.write(VIEWER/name,arcname=name)
+ for name in ['arcaea_touch_video_sync.html','start_viewer.bat','start_viewer.command','launch_viewer.py','touch_oslog.py','ai_bridge.py','使い方.txt']:
+  if name.endswith('.command'):
+   info=zipfile.ZipInfo(name,date_time=(2026,1,1,0,0,0));info.compress_type=zipfile.ZIP_DEFLATED;info.external_attr=(0o100755)<<16  # keeps the executable bit when unzipped on Mac
+   z.writestr(info,(VIEWER/name).read_bytes(),compresslevel=9)
+  else:
+   z.write(VIEWER/name,arcname=name)
 print({x.name:x.stat().st_size for x in [out,zipout,VIEWER/'start_viewer.bat']})

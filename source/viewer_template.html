@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Arcaea Touch Studio</title>
-<!-- Template for viewer/arcaea_touch_video_sync.html. Edit this file, then run: py source/build_video_sync.py -->
+<!-- Template for viewer/arcaea_touch_video_sync.html. Edit this file, then run: python3 source/build_video_sync.py (Windows: py) -->
 <style>
 :root{color-scheme:dark;--bg:#09101b;--pane:#142235;--pane2:#101c2c;--line:#2c4057;--text:#edf7ff;--sub:#9db1c4;--cyan:#64d5e9;--green:#71e3b0;--warn:#f9c976}
 *{box-sizing:border-box}
@@ -258,7 +258,7 @@ kbd{background:#233649;padding:1px 5px;border-radius:3px;font-size:11px}
 <details id="aiSetup"><summary class="small">AIの設定（今: <b id="aiProvLabel">—</b>）</summary><div class="stack" style="margin-top:8px">
 <div class="field"><label for="aiProvider">使うAI</label><select id="aiProvider"><option value="claude-code">Claude Code（CLI・ログイン済みのアカウントで）</option><option value="codex">Codex（CLI・ログイン済みのアカウントで）</option><option value="anthropic">Anthropic API（APIキー）</option><option value="openai">OpenAI互換API（APIキー・URL）</option><option value="lmstudio">LM Studio（このPCのローカルAI）</option><option value="ollama">Ollama（このPCのローカルAI）</option></select></div>
 <div id="aiCli" class="stack">
-<div class="field"><label for="aiFolder">インストール先のフォルダ</label><div class="inputline"><input id="aiFolder" type="text" placeholder="例 C:\Users\あなた\AppData\Roaming\npm"><button id="aiPick" title="フォルダを選ぶと、中の実行ファイルを自動で探す">📁 選ぶ</button><button id="aiAuto" title="PATH・npm・~/.local/bin などから探す">自動で探す</button></div></div>
+<div class="field"><label for="aiFolder">インストール先のフォルダ</label><div class="inputline"><input id="aiFolder" type="text" placeholder="例 C:\Users\あなた\AppData\Roaming\npm（Mac は /opt/homebrew/bin など）"><button id="aiPick" title="フォルダを選ぶと、中の実行ファイルを自動で探す">📁 選ぶ</button><button id="aiAuto" title="PATH・npm・~/.local/bin などから探す">自動で探す</button></div></div>
 <div class="field"><label for="aiExe">見つかった実行ファイル</label><select id="aiExe"><option value="">（フォルダを選ぶと探す）</option></select></div>
 </div>
 <div id="aiApi" class="stack">

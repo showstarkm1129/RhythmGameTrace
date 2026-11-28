@@ -30,11 +30,13 @@ NAME_RX = re.compile(r'^touch_(\d{8}_\d{6})(?:_([^\\/:*?"<>|\x00-\x1f]{1,80}))?\
 TITLE_BAD = re.compile(r'[\\/:*?"<>|\x00-\x1f]')
 # Only these keys are needed downstream (touchlog.py / the viewer); format_string and arguments repeat the message
 KEEP_KEYS = ('timestamp', 'pid', 'subsystem', 'category', 'message')
+# The Python running this server is the one that must have pymobiledevice3 (Windows: py launcher, Mac/Linux: python3)
+PIP_HINT = (f'{sys.executable} -m pip install pymobiledevice3')
 CHILD_ENV = dict(os.environ, PYTHONWARNINGS='ignore', PYTHONUNBUFFERED='1', PYTHONIOENCODING='utf-8')
 
 
 def clean_title(title):
-    """A name the user typed, made safe for a Windows file name (or '' for none)."""
+    """A name the user typed, made safe for a file name on Windows (and so on any OS) (or '' for none)."""
     title = TITLE_BAD.sub('_', str(title or '')).strip()
     return title.rstrip('. ')[:80].strip()
 
@@ -224,7 +226,7 @@ class Capture:
                     if state != 'stopping':
                         tail = [l for l in self.stderr_tail if 'Trying again' not in l]
                         if any('No module named' in l and 'pymobiledevice3' in l for l in tail):
-                            self.error = 'pymobiledevice3 が見つかりません（py -m pip install pymobiledevice3）'
+                            self.error = f'pymobiledevice3 が見つかりません（{PIP_HINT}）'
                         elif self.live_at is None:
                             self.error = 'iPadに接続できません（USB接続・ロック解除・デベロッパモードを確認）: ' + (tail[-1] if tail else f'exit {proc.returncode}')
                         else:
