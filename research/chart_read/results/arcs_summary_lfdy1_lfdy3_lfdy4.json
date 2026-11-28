@@ -1,0 +1,188 @@
+{
+ "lfdy1": {
+  "tracing_touches": 54,
+  "samples": 8932,
+  "kinds": {
+   "pink_floor_touch": {
+    "n": 2618,
+    "median_abs_lanes": 0.13457504261052966,
+    "mean_lanes": 0.003989974115526655
+   },
+   "pink_upper_touch": {
+    "n": 658,
+    "median_abs_lanes": 0.22242320467319354,
+    "mean_lanes": 0.01712558271727183
+   },
+   "blue_floor_touch": {
+    "n": 2711,
+    "median_abs_lanes": 0.12353724102597141,
+    "mean_lanes": 0.009292748950948716
+   },
+   "blue_upper_touch": {
+    "n": 518,
+    "median_abs_lanes": 0.2480469813181153,
+    "mean_lanes": -0.056690368340766656
+   },
+   "shadow_floor_touch": {
+    "n": 1063,
+    "median_abs_lanes": 0.13840099085199942,
+    "mean_lanes": -0.045276117715135275
+   },
+   "shadow_upper_touch": {
+    "n": 1364,
+    "median_abs_lanes": 0.1611814762328347,
+    "mean_lanes": 0.0151263922907684
+   }
+  },
+  "lead_ms": {
+   "median": 14.0,
+   "q25": -45.0,
+   "q75": 50.0,
+   "n": 52
+  }
+ },
+ "lfdy3": {
+  "tracing_touches": 59,
+  "samples": 9111,
+  "kinds": {
+   "pink_floor_touch": {
+    "n": 2583,
+    "median_abs_lanes": 0.13655221461350298,
+    "mean_lanes": -0.002637203178676303
+   },
+   "pink_upper_touch": {
+    "n": 741,
+    "median_abs_lanes": 0.169330285115473,
+    "mean_lanes": 0.03292602637201932
+   },
+   "blue_floor_touch": {
+    "n": 2707,
+    "median_abs_lanes": 0.1522738345815422,
+    "mean_lanes": -0.0016399192442253846
+   },
+   "blue_upper_touch": {
+    "n": 595,
+    "median_abs_lanes": 0.19501505780933792,
+    "mean_lanes": -0.03478873637972654
+   },
+   "shadow_floor_touch": {
+    "n": 979,
+    "median_abs_lanes": 0.17964335345594806,
+    "mean_lanes": -0.052081815277358244
+   },
+   "shadow_upper_touch": {
+    "n": 1506,
+    "median_abs_lanes": 0.13060371084445954,
+    "mean_lanes": -0.0013792231614600111
+   }
+  },
+  "lead_ms": {
+   "median": 28.0,
+   "q25": -32.0,
+   "q75": 80.0,
+   "n": 57
+  }
+ },
+ "lfdy4": {
+  "tracing_touches": 59,
+  "samples": 9165,
+  "kinds": {
+   "pink_floor_touch": {
+    "n": 2650,
+    "median_abs_lanes": 0.17242786912392916,
+    "mean_lanes": 0.00434371914558406
+   },
+   "pink_upper_touch": {
+    "n": 673,
+    "median_abs_lanes": 0.16600032006398457,
+    "mean_lanes": 0.022403134319393524
+   },
+   "blue_floor_touch": {
+    "n": 2694,
+    "median_abs_lanes": 0.1422549691805246,
+    "mean_lanes": -0.0006502812725432815
+   },
+   "blue_upper_touch": {
+    "n": 538,
+    "median_abs_lanes": 0.186963055675184,
+    "mean_lanes": -0.03427533300397901
+   },
+   "shadow_floor_touch": {
+    "n": 1139,
+    "median_abs_lanes": 0.13534754353673548,
+    "mean_lanes": -0.017701072744218355
+   },
+   "shadow_upper_touch": {
+    "n": 1471,
+    "median_abs_lanes": 0.1282825355385515,
+    "mean_lanes": -0.025002441842797745
+   }
+  },
+  "lead_ms": {
+   "median": 28.0,
+   "q25": -68.0,
+   "q75": 52.0,
+   "n": 57
+  }
+ },
+ "lfdy1_vs_lfdy3": {
+  "pink": {
+   "rows": 2086,
+   "median": 0.0,
+   "sd_robust": 0.018625628140703187,
+   "within_0.05": 0.9137104506232023
+  },
+  "blue": {
+   "rows": 2597,
+   "median": 0.0,
+   "sd_robust": 0.018625628140702528,
+   "within_0.05": 0.8794763188294186
+  },
+  "shadow": {
+   "rows": 7470,
+   "median": 0.0,
+   "sd_robust": 0.0,
+   "within_0.05": 0.8520749665327979
+  }
+ },
+ "lfdy1_vs_lfdy4": {
+  "pink": {
+   "rows": 2106,
+   "median": 0.0,
+   "sd_robust": 0.018625628140703187,
+   "within_0.05": 0.8964862298195632
+  },
+  "blue": {
+   "rows": 2513,
+   "median": 0.0,
+   "sd_robust": 0.018625628140703517,
+   "within_0.05": 0.8233187425387982
+  },
+  "shadow": {
+   "rows": 7297,
+   "median": 0.0,
+   "sd_robust": 0.018625628140703187,
+   "within_0.05": 0.8233520624914349
+  }
+ },
+ "lfdy3_vs_lfdy4": {
+  "pink": {
+   "rows": 2115,
+   "median": 0.0,
+   "sd_robust": 0.018625628140703517,
+   "within_0.05": 0.873758865248227
+  },
+  "blue": {
+   "rows": 2535,
+   "median": 0.0,
+   "sd_robust": 0.018625628140703517,
+   "within_0.05": 0.8382642998027613
+  },
+  "shadow": {
+   "rows": 7477,
+   "median": 0.0,
+   "sd_robust": 0.018625628140702528,
+   "within_0.05": 0.822522402032901
+  }
+ }
+}

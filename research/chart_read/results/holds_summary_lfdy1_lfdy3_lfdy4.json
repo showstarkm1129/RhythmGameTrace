@@ -1,0 +1,89 @@
+{
+ "lfdy1": {
+  "holds": 21,
+  "floor_note_edge_offset_ms": [
+   6.549685854210111,
+   0.7515110886575022,
+   228
+  ],
+  "start_on_grid_4ms": 0.9523809523809523,
+  "start_grid_median_ms": -0.2547792453655049,
+  "start_grid_sd_robust_ms": 1.5213413326512926,
+  "end_on_grid_4ms": 0.9047619047619048,
+  "end_grid_median_ms": -0.20297770747352217,
+  "end_grid_sd_robust_ms": 2.3109165200466224,
+  "with_press": 21,
+  "press_minus_start_mean_ms": 3.0864158837868585,
+  "press_sd_ms": 16.75326611463625,
+  "release_minus_end_median_ms": -27.28604949057626,
+  "releases_more_than_200ms_early": 2
+ },
+ "lfdy3": {
+  "holds": 21,
+  "floor_note_edge_offset_ms": [
+   6.64648121647042,
+   0.7919041487831471,
+   231
+  ],
+  "start_on_grid_4ms": 0.9523809523809523,
+  "start_grid_median_ms": -0.5140277963584907,
+  "start_grid_sd_robust_ms": 1.2916544141661306,
+  "end_on_grid_4ms": 0.7619047619047619,
+  "end_grid_median_ms": -0.3695385947874428,
+  "end_grid_sd_robust_ms": 2.3535121006831714,
+  "with_press": 21,
+  "press_minus_start_mean_ms": 13.27220269236932,
+  "press_sd_ms": 13.318958234397128,
+  "release_minus_end_median_ms": -32.398999202087,
+  "releases_more_than_200ms_early": 2
+ },
+ "lfdy4": {
+  "holds": 21,
+  "floor_note_edge_offset_ms": [
+   6.724781021395756,
+   0.7762543208611062,
+   218
+  ],
+  "start_on_grid_4ms": 1.0,
+  "start_grid_median_ms": 0.23726307171362038,
+  "start_grid_sd_robust_ms": 1.26848850520998,
+  "end_on_grid_4ms": 0.8571428571428571,
+  "end_grid_median_ms": 0.3234344523954249,
+  "end_grid_sd_robust_ms": 2.0582343936825676,
+  "with_press": 21,
+  "press_minus_start_mean_ms": 7.5683038007270325,
+  "press_sd_ms": 17.462599917245246,
+  "release_minus_end_median_ms": -39.35152094813384,
+  "releases_more_than_200ms_early": 3
+ },
+ "lfdy1_vs_lfdy3": {
+  "matched": 19,
+  "of": [
+   21,
+   21
+  ],
+  "start_diff_sd_robust_ms": 0.8373088181017956,
+  "end_diff_sd_robust_ms": 0.6011251951911996,
+  "end_diff_over_5ms": 0
+ },
+ "lfdy1_vs_lfdy4": {
+  "matched": 19,
+  "of": [
+   21,
+   21
+  ],
+  "start_diff_sd_robust_ms": 0.5539377354241107,
+  "end_diff_sd_robust_ms": 0.6764258701934887,
+  "end_diff_over_5ms": 0
+ },
+ "lfdy3_vs_lfdy4": {
+  "matched": 19,
+  "of": [
+   21,
+   21
+  ],
+  "start_diff_sd_robust_ms": 1.228872883935437,
+  "end_diff_sd_robust_ms": 0.4392033641741203,
+  "end_diff_over_5ms": 0
+ }
+}

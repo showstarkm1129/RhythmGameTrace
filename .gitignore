@@ -21,3 +21,5 @@ viewer/captures/
 # a whole commercial chart written out note by note, kept out of this public repository
 research/chart_read/results/notes_*.json
 research/trends/results/pairs_*.json
+research/chart_read/results/holds_*.json
+!research/chart_read/results/holds_summary_*.json

@@ -11,13 +11,20 @@ Input: <cache>/<name>_lanes.npz from extract_lanes.py. Steps:
  3. Speed C. Every (frame, depth) with a strong response votes for the T it implies; the right C gathers the votes
     into sharp peaks. Found from the video alone, per lane, and checked to agree across lanes.
  4. Notes. Peaks of the votes are candidates. For each, the lane's profile along depth is followed through the frames
-    up to 40 ms before T (closer than that, hit effects that depend on the player's tap cover the line). The note's
-    near edge and the centroid of the bar per frame each give a time the note reaches the line; T is the median over
-    frames (a few frames are spoiled by arcs or effects passing over the lane) of whichever of the two scatters less
-    on this recording (dark floor: centroid; light floor: near edge).
- 5. Kind. From the mean profile: a tap note is a short bright bar with floor on both sides (its width in time is
-    about 26 ms); a hold head has a long bright body behind it. Hold heads are read by the near edge plus the
-    edge-to-centre distance measured on the tap notes. Everything else is kept as 'other' (overlaps with arcs, effects).
+    up to 40 ms before T (closer than that, hit effects that depend on the player's tap cover the line). Each frame
+    gives a near edge and a centroid of the bar, each a time the note reaches the line. T is the plain median over
+    frames of whichever of the two is more precise on this recording (dark floor: centroid; light floor: near edge).
+    How sure T is comes from a weighted fit in which each frame counts by its precision: far away one pixel row is
+    several ms, close in a fraction of one, so a few coarse far frames no longer make a note look unsure. The weighted
+    value itself is not used for T: leaning on the close frames shifted some lanes by 0.1-0.4 ms (the 3D bar's side
+    shows more close up). A note is 'sure' when that fit's standard error is under SURE_SE and most frames agree.
+ 5. Kind, from the bar frame by frame: a tap note's bar ends within the profile and has the usual width (what lies
+    behind it does not matter: in a fast stream that is the next note); a hold head's body runs on past the profile.
+    Everything else is 'other' (overlaps with arcs, effects). On a light floor the short bars are split by colour:
+    saturated = floor note ('tap'), grey = the shadow a sky note casts ('shadow'). Hold heads are read by the near
+    edge plus the tap notes' edge-to-centre distance.
+ 6. Check without taps (local_grid): each note against the beat grid fitted to its sure neighbours (leave-one-out,
+    +-6 s, BPM and phase free, 1/16 and 1/12 lines); chance level reported alongside.
 
     .venv/bin/python research/chart_read/read_notes.py osnw     -> results/notes_osnw.json
 """
@@ -38,7 +45,9 @@ CORE_U = 3.0e-4          # a note's thickness in u (fixed by the game's 3D layou
 VOTE_THR = 30.0
 LEAD = 40.0              # ms before the hit: closer frames are not used
 SHADOW_SAT = 15.0        # light floor: a tap-like object greyer than this is a sky note's shadow
-SURE_SD = 1.5            # ms: a note whose per-frame readings scatter less than this is 'sure' (others had something over them)
+ESTIMATE = 'median'      # T from the plain median of the frames; 'weighted' leans on the close frames, which shifted
+                         # some lanes by 0.1-0.4 ms (the 3D bar's side shows more close up), so it is not used for T
+SURE_SE = 0.5            # ms: a note whose time is known this well (weighted over its frames) is 'sure'
 VISIBLE = 650.0          # ms before the hit: farther frames are not used
 OFF = np.arange(-60, 61, 1.0)
 
@@ -132,6 +141,30 @@ def edges(p):
     return fa, fb, pk
 
 
+def robust(v, px, base=0.3, floor=0.3, cut=3.0):
+    """Weighted mean of per-frame readings v (ms), each worth px ms per pixel row (its precision is about
+    base x px, plus floor), leaving out frames more than cut sigmas off. Returns T, its standard error (scaled up
+    when the frames scatter more than their precision explains), frames used and the plain scatter of those."""
+    ok = np.isfinite(v)
+    if ok.sum() < 3:
+        return {'T': None, 'se': None, 'n': int(ok.sum()), 'scatter': None, 'median': None}
+    sig = np.sqrt((base * px) ** 2 + floor ** 2)
+    use = ok.copy()
+    m = float(np.median(v[ok]))
+    for _ in range(6):
+        w = 1 / sig[use] ** 2
+        m = float((v[use] * w).sum() / w.sum())
+        new = ok & (abs(v - m) <= cut * sig + 0.5)
+        if new.sum() < 3 or (new == use).all():
+            break
+        use = new
+    w = 1 / sig[use] ** 2
+    m = float((v[use] * w).sum() / w.sum())
+    chi = float((((v[use] - m) / sig[use]) ** 2).sum() / max(1, use.sum() - 1))
+    se = float(np.sqrt(1 / w.sum()) * np.sqrt(max(1.0, chi)))
+    return {'T': m, 'se': se, 'n': int(use.sum()), 'scatter': float(np.std(v[use])), 'median': float(np.median(v[ok]))}
+
+
 def read(Xu, M, ug, uj, pts, C):
     du = ug[1] - ug[0]
     idx = np.arange(len(ug))
@@ -155,51 +188,69 @@ def read(Xu, M, ug, uj, pts, C):
             if e is None:
                 continue
             fa, fb, pk = e
-            fr, ce = [], []
+            # per frame: near edge, far edge, centroid of the bar, and how many ms one pixel row is worth there
+            # (far away a row covers several ms, close in a fraction of one: a far frame's reading is much coarser)
+            fr, fb_, ce, px = [], [], [], []
             for t, p in prof:
                 ee = edges(p)
                 if ee is None:
                     continue
+                y = 1 / (uj + C * (T0 - t))                   # rows below the vanishing point
                 fr.append(T0 + ee[0])
-                if ee[1] is not None:            # centroid of the bright bar (half-maximum span +-3 ms)
-                    s = (OFF >= ee[0] - 3) & (OFF <= ee[1] + 3)
-                    w = np.clip(p[s], 0, None)
-                    ce.append(T0 + (OFF[s] * w).sum() / w.sum())
+                px.append(1 / (C * y * y))
+                if ee[1] is not None:
+                    s_ = (OFF >= ee[0] - 3) & (OFF <= ee[1] + 3)
+                    w = np.clip(p[s_], 0, None)
+                    ce.append(T0 + (OFF[s_] * w).sum() / w.sum())
+                    fb_.append(ee[1] - ee[0])
+                else:
+                    ce.append(np.nan)
+                    fb_.append(np.nan)
             if len(fr) < 8:
                 continue
-            fr, ce = np.array(fr), np.array(ce)
-            # medians: a few frames are spoiled by something passing over the lane
-            mad = lambda a: float(1.4826 * np.median(abs(a - np.median(a))))
-            out.append({'lane': k, 'T_front': float(np.median(fr)), 'front_sd': mad(fr),
-                        'T_centre': float(np.median(ce)) if len(ce) >= 8 else None,
-                        'centre_sd': mad(ce) if len(ce) >= 8 else None, 'frames': int(len(fr)),
-                        'width_ms': None if fb is None else float(fb - fa), 'peak': float(pk),
+            fr, ce, fb_, px = map(np.array, (fr, ce, fb_, px))
+            out.append({'lane': k, 'front': robust(fr, px), 'centre': robust(ce, px), 'frames': int(len(fr)),
+                        'far_edge_share': float(np.isfinite(fb_).mean()),
+                        'width_ms': float(np.nanmedian(fb_)) if np.isfinite(fb_).any() else None,
+                        'width_ms_mean_profile': None if fb is None else float(fb - fa), 'peak': float(pk),
                         'tail': float(mean[(OFF >= 25) & (OFF <= 55)].mean() / pk),
                         'head': float(mean[(OFF >= -55) & (OFF <= -25)].mean() / pk)})
-    # kinds; the edge-to-centre distance is measured on the tap notes and used for hold heads
+    # kinds, from the bar itself frame by frame (not from what lies before or after it, which in a fast stream is the
+    # next note): a tap note's bar ends within the profile in most frames and has the usual width; a hold head's body
+    # runs on past the profile
+    clean = [r['width_ms'] for r in out if r['tail'] < 0.15 and r['head'] < 0.15 and r['width_ms'] is not None]
+    w0 = float(np.median(clean)) if clean else 25.0
     for r in out:
-        if r['tail'] < 0.15 and r['head'] < 0.15:
+        if r['far_edge_share'] >= 0.6 and r['width_ms'] is not None and 0.6 * w0 <= r['width_ms'] <= 1.5 * w0:
             r['kind'] = 'tap'
-        elif r['tail'] > 0.4 and r['head'] < 0.15:
+        elif r['far_edge_share'] < 0.4 and r['head'] < 0.15:
             r['kind'] = 'hold'
         else:
             r['kind'] = 'other'
-    # Which feature to read: whichever scatters less from frame to frame on this recording's tap notes. On a dark
-    # floor the bar glows and its near edge is soft, so the centroid wins; on a light floor the bar is dark at the
-    # front and fades towards the back, so its centre is ill defined and the near edge wins. Hold heads are always
-    # read by the near edge (their centre is not a note's), moved by the tap notes' edge-to-centre distance.
-    taps = [r for r in out if r['kind'] == 'tap' and r['centre_sd'] is not None]
-    med_c = float(np.median([r['centre_sd'] for r in taps])) if taps else np.inf
-    med_f = float(np.median([r['front_sd'] for r in taps])) if taps else np.inf
+    # Which feature to read: whichever is more precise on this recording's tap notes. On a dark floor the bar glows
+    # and its near edge is soft, so the centroid wins; on a light floor the bar is dark at the front and fades towards
+    # the back, so its centre is ill defined and the near edge wins. Hold heads are always read by the near edge,
+    # moved by the tap notes' edge-to-centre distance.
+    taps = [r for r in out if r['kind'] == 'tap' and r['centre']['se'] is not None and r['front']['se'] is not None]
+    med_c = float(np.median([r['centre']['se'] for r in taps])) if taps else np.inf
+    med_f = float(np.median([r['front']['se'] for r in taps])) if taps else np.inf
     feature = 'centre' if med_c < med_f else 'front'
-    clean = [r['T_centre'] - r['T_front'] for r in taps if r['centre_sd'] < SURE_SD and r['front_sd'] < 2 * SURE_SD]
-    k_edge = float(np.median(clean)) if clean else 0.0
+    both = [r['centre']['T'] - r['front']['T'] for r in taps if r['centre']['se'] < SURE_SE and r['front']['se'] < 2 * SURE_SE]
+    k_edge = float(np.median(both)) if both else 0.0
     for r in out:
-        if feature == 'centre' and r['kind'] == 'tap' and r['T_centre'] is not None:
-            r['T'], sd = r['T_centre'], r['centre_sd']
-        else:
-            r['T'], sd = r['T_front'] + k_edge, r['front_sd']
-        r['sure'] = bool(sd is not None and sd < SURE_SD)
+        use = r['centre'] if (feature == 'centre' and r['kind'] == 'tap' and r['centre']['T'] is not None) else r['front']
+        r['T'] = use['T'] + (0.0 if use is r['centre'] else k_edge) if use['T'] is not None else None
+        r['se'], r['frames_used'] = use['se'], use['n']
+        r['T_median'] = use['median'] + (0.0 if use is r['centre'] else k_edge) if use.get('median') is not None else None
+        r['T_weighted'] = r['T']
+        if ESTIMATE == 'median' and r['T_median'] is not None:
+            r['T'] = r['T_median']
+        r['sure'] = bool(use['se'] is not None and use['se'] < SURE_SE and use['n'] >= 6 and use['n'] >= 0.5 * r['frames'])
+        # kept for the older readers (check_taps, trends, compare_plays use T, kind, sure)
+        r['T_front'] = r['front']['T'] + 0.0 if r['front']['T'] is not None else None
+        r['T_centre'] = r['centre']['T']
+        r['front_sd'], r['centre_sd'] = r['front']['scatter'], r['centre']['scatter']
+    out = [r for r in out if r['T'] is not None]
     out.sort(key=lambda r: r['T'])
     return out, k_edge, {'feature': feature, 'median_sd_centre_ms': med_c, 'median_sd_front_ms': med_f}
 
@@ -281,7 +332,15 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('names', nargs='+')
     ap.add_argument('--cache', default=DEFAULT_CACHE, type=Path)
+    ap.add_argument('--lead', type=float, default=None, help='ms before the hit closer than which frames are not used')
+    ap.add_argument('--tag', default='', help='suffix for the output file (experiments)')
+    ap.add_argument('--estimate', choices=('median', 'weighted'), default=None)
     a = ap.parse_args()
+    global LEAD, ESTIMATE
+    if a.lead is not None:
+        LEAD = a.lead
+    if a.estimate:
+        ESTIMATE = a.estimate
     RESULTS.mkdir(exist_ok=True)
     for name in a.names:
         L, rows, pts, g, S = load(a.cache, name)
@@ -293,10 +352,10 @@ def main():
         grid = grid_check(notes)
         local_grid(notes)
         summ = summary(notes, grid) if grid else None
-        res = {'name': name, 'light_floor': light, 'speed_u_per_ms': C, 'speed_per_lane': per_lane,
+        res = {'name': name, 'lead_ms': LEAD, 'light_floor': light, 'speed_u_per_ms': C, 'speed_per_lane': per_lane,
                'ms_far_to_line': float((ug[0] - uj) / C), 'edge_to_centre_ms': k_edge, 'read_by': by, 'grid': grid, 'summary': summ,
                'notes': notes}
-        (RESULTS / f'notes_{name}.json').write_text(json.dumps(res, ensure_ascii=False) + '\n')
+        (RESULTS / f'notes_{name}{a.tag}.json').write_text(json.dumps(res, ensure_ascii=False) + '\n')
         print(f'{name}: floor {"light" if light else "dark"}, speed {C:.4g} (lanes {", ".join(f"{c:.4g}" for c in per_lane)}), '
               f'far->line {res["ms_far_to_line"]:.0f} ms, read by {by["feature"]} '
               f'(per-frame sd: centre {by["median_sd_centre_ms"]:.2f}, edge {by["median_sd_front_ms"]:.2f} ms)')
