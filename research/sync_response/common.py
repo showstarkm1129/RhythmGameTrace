@@ -33,6 +33,11 @@ PAIRS = [
     ('deinos', 'DEINOS.MP4', 'touch_20261019_220358_DEINOS PHAINEIN(INS.jsonl'),
     ('telepa', 'テレパシ.MP4', 'touch_20261020_205537_テレパシ.jsonl'),
     ('vulcan', 'Vulcanus.MP4', 'touch_20261020_212411_vulcanus.jsonl'),
+    # 2026-11-28: the same chart (Live Fast Die Young, Future) three times, for repeatability; the 2nd take
+    # (touch_20261128_154641.jsonl, no video) was a mistake and is not used
+    ('lfdy1', 'ScreenRecording_11-28-2026 15-43-41_1.MP4', 'touch_20261128_154346.jsonl'),
+    ('lfdy3', 'ScreenRecording_11-28-2026 15-50-58_1.MP4', 'touch_20261128_155052.jsonl'),
+    ('lfdy4', 'ScreenRecording_11-28-2026 15-53-59_1.MP4', 'touch_20261128_155354.jsonl'),
 ]
 PAIR = {p[0]: p for p in PAIRS}
 

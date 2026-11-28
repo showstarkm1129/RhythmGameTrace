@@ -250,5 +250,113 @@
   "phase_ms": 4.28,
   "phase_concentration": 0.86,
   "phase_drift_ms": 0.2
+ },
+ {
+  "name": "lfdy1",
+  "video": "ScreenRecording_11-28-2026 15-43-41_1.MP4",
+  "touch_log": "touch_20261128_154346.jsonl",
+  "taps": 606,
+  "offset_ms": -8099.3,
+  "coarse_offset_ms": -8890.6,
+  "coarse_error_ms": 791.2,
+  "scan_z": 48.1,
+  "scan_second_z": 14.0,
+  "response_found": 0.97,
+  "anchor_at_final_ms": -0.0,
+  "anchor_ci95_ms": [
+   -0.07,
+   0.08
+  ],
+  "bootstrap_failed_share": 0.0,
+  "halves_diff_ms": -0.17,
+  "groups": [
+   {
+    "mean_ms": -4.07,
+    "share_within_2.5ms": 0.63,
+    "sd_ms": 0.7,
+    "taps": 298
+   },
+   {
+    "mean_ms": 4.07,
+    "share_within_2.5ms": 0.74,
+    "sd_ms": 0.57,
+    "taps": 287
+   }
+  ],
+  "phase_ms": 4.52,
+  "phase_concentration": 0.87,
+  "phase_drift_ms": 0.26
+ },
+ {
+  "name": "lfdy3",
+  "video": "ScreenRecording_11-28-2026 15-50-58_1.MP4",
+  "touch_log": "touch_20261128_155052.jsonl",
+  "taps": 610,
+  "offset_ms": -5506.2,
+  "coarse_offset_ms": -6098.5,
+  "coarse_error_ms": 592.3,
+  "scan_z": 40.4,
+  "scan_second_z": 12.6,
+  "response_found": 0.96,
+  "anchor_at_final_ms": -0.0,
+  "anchor_ci95_ms": [
+   -0.09,
+   0.1
+  ],
+  "bootstrap_failed_share": 0.0,
+  "halves_diff_ms": -0.08,
+  "groups": [
+   {
+    "mean_ms": -4.15,
+    "share_within_2.5ms": 0.64,
+    "sd_ms": 0.71,
+    "taps": 299
+   },
+   {
+    "mean_ms": 4.15,
+    "share_within_2.5ms": 0.71,
+    "sd_ms": 0.61,
+    "taps": 284
+   }
+  ],
+  "phase_ms": 4.44,
+  "phase_concentration": 0.87,
+  "phase_drift_ms": 0.24
+ },
+ {
+  "name": "lfdy4",
+  "video": "ScreenRecording_11-28-2026 15-53-59_1.MP4",
+  "touch_log": "touch_20261128_155354.jsonl",
+  "taps": 608,
+  "offset_ms": -712.3,
+  "coarse_offset_ms": -764.8,
+  "coarse_error_ms": 52.5,
+  "scan_z": 43.3,
+  "scan_second_z": 13.3,
+  "response_found": 0.96,
+  "anchor_at_final_ms": -0.0,
+  "anchor_ci95_ms": [
+   -0.09,
+   0.05
+  ],
+  "bootstrap_failed_share": 0.0,
+  "halves_diff_ms": -0.18,
+  "groups": [
+   {
+    "mean_ms": -4.14,
+    "share_within_2.5ms": 0.75,
+    "sd_ms": 0.56,
+    "taps": 292
+   },
+   {
+    "mean_ms": 4.14,
+    "share_within_2.5ms": 0.62,
+    "sd_ms": 0.68,
+    "taps": 292
+   }
+  ],
+  "phase_ms": 4.36,
+  "phase_concentration": 0.88,
+  "phase_drift_ms": 0.27
  }
 ]

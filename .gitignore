@@ -14,3 +14,10 @@ __pycache__/
 # Touch recordings made from the viewer (launch_viewer.py); copy the ones worth keeping into data/
 data/captures/
 viewer/captures/
+
+.DS_Store
+
+# Per-note chart data read from the play videos (regenerate with research/chart_read and research/trends):
+# a whole commercial chart written out note by note, kept out of this public repository
+research/chart_read/results/notes_*.json
+research/trends/results/pairs_*.json
