@@ -93,7 +93,7 @@ def floor_note_offset(name, T0, B, x, d1):
     R = json.loads((RESULTS / f'notes_{name}.json').read_text())
     off = []
     for n in R['notes']:
-        if n['kind'] != 'tap' or not n['sure']:
+        if n['kind'] != 'tap' or not n['sure'] or n.get('chart'):
             continue
         E = edge_strength(d1, lane_strips(x, n['lane']))
         i = int((n['T'] - T0) / B)

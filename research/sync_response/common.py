@@ -63,3 +63,23 @@ def taps_from_log(path, px_per_pt):
             continue
         out.append((st, pts[0][1] / 2 * px_per_pt, pts[0][2] / 2 * px_per_pt, en - st))
     return np.array(out), d
+
+
+LONG_MS, RETOUCH_GAP_MS = 200, 80
+
+
+def long_retouch(d, px_per_pt, radius):
+    """For each row of taps_from_log: True if it starts less than RETOUCH_GAP_MS after a long contact (LONG_MS or
+    more: a hold or an arc) ended within `radius` (same units as the taps' xy) of where it starts. Such a touch is
+    the finger slipping off a long note and going back on, not a note of its own; checked 2026-11-30 on 10 plays:
+    34 such touches, those near a note met it 14 ms early with 13% beyond 40 ms (other short touches 2.6%). Touches
+    made by another finger while one holds are not affected (they spread like any other)."""
+    st = [s for s in d['strokes'] if s[3][0][3] == 1]
+    ends = np.array([(en, pts[-1][1] / 2 * px_per_pt, pts[-1][2] / 2 * px_per_pt) for _, s0, en, pts in st
+                     if en - s0 >= LONG_MS]).reshape(-1, 3)
+    out = []
+    for _, s0, en, pts in st:
+        x, y = pts[0][1] / 2 * px_per_pt, pts[0][2] / 2 * px_per_pt
+        gap = s0 - ends[:, 0]
+        out.append(bool(np.any((gap >= 0) & (gap < RETOUCH_GAP_MS) & (np.hypot(ends[:, 1] - x, ends[:, 2] - y) < radius))))
+    return np.array(out, bool)

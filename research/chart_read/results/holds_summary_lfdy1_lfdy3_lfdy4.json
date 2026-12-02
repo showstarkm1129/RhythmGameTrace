@@ -2,58 +2,58 @@
  "lfdy1": {
   "holds": 21,
   "floor_note_edge_offset_ms": [
-   6.549685854210111,
-   0.7515110886575022,
-   228
+   6.870155625496409,
+   0.7808629930246447,
+   247
   ],
   "start_on_grid_4ms": 0.9523809523809523,
-  "start_grid_median_ms": -0.2547792453655049,
-  "start_grid_sd_robust_ms": 1.5213413326512926,
+  "start_grid_median_ms": -0.2761307391129577,
+  "start_grid_sd_robust_ms": 1.2250304319180683,
   "end_on_grid_4ms": 0.9047619047619048,
-  "end_grid_median_ms": -0.20297770747352217,
-  "end_grid_sd_robust_ms": 2.3109165200466224,
+  "end_grid_median_ms": -0.21014286547875827,
+  "end_grid_sd_robust_ms": 2.3511509906026906,
   "with_press": 21,
-  "press_minus_start_mean_ms": 3.0864158837868585,
-  "press_sd_ms": 16.75326611463625,
-  "release_minus_end_median_ms": -27.28604949057626,
+  "press_minus_start_mean_ms": 2.765946112500214,
+  "press_sd_ms": 16.753266114633742,
+  "release_minus_end_median_ms": -27.606519261855283,
   "releases_more_than_200ms_early": 2
  },
  "lfdy3": {
   "holds": 21,
   "floor_note_edge_offset_ms": [
-   6.64648121647042,
-   0.7919041487831471,
-   231
+   6.846745828544954,
+   0.8301129968181996,
+   249
   ],
   "start_on_grid_4ms": 0.9523809523809523,
-  "start_grid_median_ms": -0.5140277963584907,
-  "start_grid_sd_robust_ms": 1.2916544141661306,
-  "end_on_grid_4ms": 0.7619047619047619,
-  "end_grid_median_ms": -0.3695385947874428,
-  "end_grid_sd_robust_ms": 2.3535121006831714,
+  "start_grid_median_ms": -0.2977365216012373,
+  "start_grid_sd_robust_ms": 1.305427210949672,
+  "end_on_grid_4ms": 0.7142857142857143,
+  "end_grid_median_ms": -0.05626107841584371,
+  "end_grid_sd_robust_ms": 2.992850224746824,
   "with_press": 21,
-  "press_minus_start_mean_ms": 13.27220269236932,
-  "press_sd_ms": 13.318958234397128,
-  "release_minus_end_median_ms": -32.398999202087,
+  "press_minus_start_mean_ms": 13.071938080294785,
+  "press_sd_ms": 13.318958234396115,
+  "release_minus_end_median_ms": -32.59926381416153,
   "releases_more_than_200ms_early": 2
  },
  "lfdy4": {
   "holds": 21,
   "floor_note_edge_offset_ms": [
-   6.724781021395756,
-   0.7762543208611062,
-   218
+   6.823947666445747,
+   0.7886098521787498,
+   246
   ],
   "start_on_grid_4ms": 1.0,
-  "start_grid_median_ms": 0.23726307171362038,
+  "start_grid_median_ms": 0.2528937596571055,
   "start_grid_sd_robust_ms": 1.26848850520998,
   "end_on_grid_4ms": 0.8571428571428571,
-  "end_grid_median_ms": 0.3234344523954249,
+  "end_grid_median_ms": 0.33906514033891,
   "end_grid_sd_robust_ms": 2.0582343936825676,
   "with_press": 21,
-  "press_minus_start_mean_ms": 7.5683038007270325,
-  "press_sd_ms": 17.462599917245246,
-  "release_minus_end_median_ms": -39.35152094813384,
+  "press_minus_start_mean_ms": 7.469137155677388,
+  "press_sd_ms": 17.462599917245843,
+  "release_minus_end_median_ms": -39.45068759318383,
   "releases_more_than_200ms_early": 3
  },
  "lfdy1_vs_lfdy3": {

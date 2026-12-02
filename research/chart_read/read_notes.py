@@ -9,7 +9,9 @@ Input: <cache>/<name>_lanes.npz from extract_lanes.py. Steps:
     u(t) = u_judge + C x (T - t), where T is when it reaches the judgement line. The rows are resampled to an even u
     grid and filtered for a bright core of a note's thickness against its surroundings.
  3. Speed C. Every (frame, depth) with a strong response votes for the T it implies; the right C gathers the votes
-    into sharp peaks. Found from the video alone, per lane, and checked to agree across lanes.
+    into sharp peaks. Found from the video alone: first per 8 s window, then the median of the windows with a clear
+    peak (menus around the song and sections where the track tilts gave wrong whole-song peaks: DREAD AREA), then
+    refined per lane and checked to agree across lanes.
  4. Notes. Peaks of the votes are candidates. For each, the lane's profile along depth is followed through the frames
     up to 40 ms before T (closer than that, hit effects that depend on the player's tap cover the line). Each frame
     gives a near edge and a centroid of the bar, each a time the note reaches the line. T is the plain median over
@@ -47,6 +49,7 @@ LEAD = 40.0              # ms before the hit: closer frames are not used
 SHADOW_SAT = 15.0        # light floor: a tap-like object greyer than this is a sky note's shadow
 ESTIMATE = 'median'      # T from the plain median of the frames; 'weighted' leans on the close frames, which shifted
                          # some lanes by 0.1-0.4 ms (the 3D bar's side shows more close up), so it is not used for T
+ROBUST_FLOOR = 0.5       # ms added to every frame's precision (the bar is not a perfect edge even close up)
 SURE_SE = 0.5            # ms: a note whose time is known this well (weighted over its frames) is 'sure'
 VISIBLE = 650.0          # ms before the hit: farther frames are not used
 OFF = np.arange(-60, 61, 1.0)
@@ -75,10 +78,17 @@ def colour(notes, S, rows, pts, g, C, light):
             r['kind'] = 'shadow'
 
 
-def likeness(L, rows, g):
+SAT_WEIGHT = 0.0         # dark floor: subtract this x the colour saturation above the floor's (notes are near white,
+                         # arcs over them strongly coloured)
+
+
+def likeness(L, rows, g, S=None):
     bg = np.median(L[::5], 0)
     light = float(np.median(bg[:, (rows > 300) & (rows < 600)])) > 128
     X = np.min((bg[None] - L) if light else (L - bg[None]), 3)
+    if not light and S is not None and SAT_WEIGHT:
+        sbg = np.median(S[::5], 0)
+        X = X - SAT_WEIGHT * np.clip(S - sbg[None], 0, None)
     return X, light
 
 
@@ -108,8 +118,23 @@ def speed(M, pts, ug, uj):
         h, _ = votes(M[:, k], pts, ug, uj, C, binw=2.0)
         return (h ** 2).sum() / h.sum() ** 2
     coarse = np.geomspace(5e-6, 8e-5, 60)
-    tot = sum(np.array([sharp(c, k) for c in coarse]) / max(sharp(c, k) for c in coarse) for k in range(4))
-    c0 = coarse[int(np.argmax(tot))]
+    # coarse speed per 8 s window, then the median of the windows with a clear peak: menus before and after the song
+    # and sections where the track tilts (DREAD AREA) give wrong peaks that can win a whole-song vote
+    best = []
+    for a in np.arange(pts[0], pts[-1] - 8000, 8000):
+        sel = (pts >= a) & (pts < a + 8000)
+        sc = np.zeros(len(coarse))
+        for k in range(4):
+            for ci, c in enumerate(coarse):
+                h, _ = votes(M[sel, k], pts[sel], ug, uj, c, binw=2.0)
+                sc[ci] += (h ** 2).sum() / max(h.sum(), 1) ** 2 if h.sum() > 0 else 0
+        if sc.max() > 2.5 * np.median(sc):
+            best.append(coarse[int(np.argmax(sc))])
+    if best:
+        c0 = float(np.median(best))
+    else:
+        tot = sum(np.array([sharp(c, k) for c in coarse]) / max(sharp(c, k) for c in coarse) for k in range(4))
+        c0 = coarse[int(np.argmax(tot))]
     fine = np.linspace(c0 * 0.92, c0 * 1.08, 81)
     per_lane = []
     tot = np.zeros(len(fine))
@@ -141,10 +166,11 @@ def edges(p):
     return fa, fb, pk
 
 
-def robust(v, px, base=0.3, floor=0.3, cut=3.0):
+def robust(v, px, base=0.3, floor=None, cut=3.0):
     """Weighted mean of per-frame readings v (ms), each worth px ms per pixel row (its precision is about
     base x px, plus floor), leaving out frames more than cut sigmas off. Returns T, its standard error (scaled up
     when the frames scatter more than their precision explains), frames used and the plain scatter of those."""
+    floor = ROBUST_FLOOR if floor is None else floor
     ok = np.isfinite(v)
     if ok.sum() < 3:
         return {'T': None, 'se': None, 'n': int(ok.sum()), 'scatter': None, 'median': None}
@@ -165,7 +191,7 @@ def robust(v, px, base=0.3, floor=0.3, cut=3.0):
     return {'T': m, 'se': se, 'n': int(use.sum()), 'scatter': float(np.std(v[use])), 'median': float(np.median(v[ok]))}
 
 
-def read(Xu, M, ug, uj, pts, C):
+def read(Xu, M, ug, uj, pts, C, light=False):
     du = ug[1] - ug[0]
     idx = np.arange(len(ug))
     out = []
@@ -190,7 +216,7 @@ def read(Xu, M, ug, uj, pts, C):
             fa, fb, pk = e
             # per frame: near edge, far edge, centroid of the bar, and how many ms one pixel row is worth there
             # (far away a row covers several ms, close in a fraction of one: a far frame's reading is much coarser)
-            fr, fb_, ce, px = [], [], [], []
+            fr, fb_, ce, px, after = [], [], [], [], []
             for t, p in prof:
                 ee = edges(p)
                 if ee is None:
@@ -198,6 +224,10 @@ def read(Xu, M, ug, uj, pts, C):
                 y = 1 / (uj + C * (T0 - t))                   # rows below the vanishing point
                 fr.append(T0 + ee[0])
                 px.append(1 / (C * y * y))
+                # does a body go on behind the near edge (a hold) or not (a note; light-floor notes fade behind the
+                # front, so their far edge is often not found, but nothing is left 30-55 ms behind the front)
+                sel = (OFF >= ee[0] + 30) & (OFF <= ee[0] + 55)
+                after.append(float(p[sel].mean() / ee[2]) if sel.any() else np.nan)
                 if ee[1] is not None:
                     s_ = (OFF >= ee[0] - 3) & (OFF <= ee[1] + 3)
                     w = np.clip(p[s_], 0, None)
@@ -210,6 +240,7 @@ def read(Xu, M, ug, uj, pts, C):
                 continue
             fr, ce, fb_, px = map(np.array, (fr, ce, fb_, px))
             out.append({'lane': k, 'front': robust(fr, px), 'centre': robust(ce, px), 'frames': int(len(fr)),
+                        'body_after': float(np.nanmedian(after)) if np.isfinite(after).any() else None,
                         'far_edge_share': float(np.isfinite(fb_).mean()),
                         'width_ms': float(np.nanmedian(fb_)) if np.isfinite(fb_).any() else None,
                         'width_ms_mean_profile': None if fb is None else float(fb - fa), 'peak': float(pk),
@@ -221,9 +252,11 @@ def read(Xu, M, ug, uj, pts, C):
     clean = [r['width_ms'] for r in out if r['tail'] < 0.15 and r['head'] < 0.15 and r['width_ms'] is not None]
     w0 = float(np.median(clean)) if clean else 25.0
     for r in out:
-        if r['far_edge_share'] >= 0.6 and r['width_ms'] is not None and 0.6 * w0 <= r['width_ms'] <= 1.5 * w0:
+        ba = r['body_after']
+        if (r['far_edge_share'] >= 0.6 and r['width_ms'] is not None and 0.6 * w0 <= r['width_ms'] <= 1.5 * w0) \
+                or (light and ba is not None and ba < 0.2):
             r['kind'] = 'tap'
-        elif r['far_edge_share'] < 0.4 and r['head'] < 0.15:
+        elif r['far_edge_share'] < 0.4 and r['head'] < 0.15 and (ba is None or ba > 0.4):
             r['kind'] = 'hold'
         else:
             r['kind'] = 'other'
@@ -335,19 +368,25 @@ def main():
     ap.add_argument('--lead', type=float, default=None, help='ms before the hit closer than which frames are not used')
     ap.add_argument('--tag', default='', help='suffix for the output file (experiments)')
     ap.add_argument('--estimate', choices=('median', 'weighted'), default=None)
+    ap.add_argument('--robust-floor', type=float, default=None)
+    ap.add_argument('--sat-weight', type=float, default=None)
     a = ap.parse_args()
-    global LEAD, ESTIMATE
+    global LEAD, ESTIMATE, ROBUST_FLOOR, SAT_WEIGHT
     if a.lead is not None:
         LEAD = a.lead
     if a.estimate:
         ESTIMATE = a.estimate
+    if a.robust_floor is not None:
+        ROBUST_FLOOR = a.robust_floor
+    if a.sat_weight is not None:
+        SAT_WEIGHT = a.sat_weight
     RESULTS.mkdir(exist_ok=True)
     for name in a.names:
         L, rows, pts, g, S = load(a.cache, name)
-        X, light = likeness(L, rows, g)
+        X, light = likeness(L, rows, g, S)
         Xu, M, ug, uj = to_depth(X, rows, g)
         C, per_lane = speed(M, pts, ug, uj)
-        notes, k_edge, by = read(Xu, M, ug, uj, pts, C)
+        notes, k_edge, by = read(Xu, M, ug, uj, pts, C, light)
         colour(notes, S, rows, pts, g, C, light)
         grid = grid_check(notes)
         local_grid(notes)

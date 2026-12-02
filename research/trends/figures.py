@@ -21,7 +21,7 @@ if _jp:
 SURFACE, INK, INK2, GRID = '#fcfcfb', '#0b0b0b', '#52514e', '#e4e3df'
 PLAY_COLOURS = ['#2a78d6', '#eb6834', '#1baf7a']            # validated categorical slots 1-3 (light surface)
 PLAY_MARKERS = ['o', 's', '^']
-LABELS = {'lane 0 (left end)': '左端のレーン', 'lane 3 (right end)': '右端のレーン', 'sky note': '空中ノーツ',
+LABELS = {'lane 0 (left end)': '左端のレーン', 'lane 3 (right end)': '右端のレーン', 'sky note': '空中ノーツ', 'short hold': '短く押したホールド', 'while holding': '別の指で長押し中',
           'chord': '同時押し', 'first after a rest': '休みの後の1打目', '1/16 or faster': '1/16 以上の速い連打',
           '1/4 or slower': '1/4 以上あいた打'}
 

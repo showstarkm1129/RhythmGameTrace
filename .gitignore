@@ -23,3 +23,4 @@ research/chart_read/results/notes_*.json
 research/trends/results/pairs_*.json
 research/chart_read/results/holds_*.json
 !research/chart_read/results/holds_summary_*.json
+research/chart_read/results/sky_*.json
